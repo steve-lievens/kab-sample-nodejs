@@ -3,19 +3,39 @@
   "version": "0.1.0",
   "description": "Simple Node.js Express application",
   "license": "Apache-2.0",
-  "main": "app.js",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/appsody/stacks.git",
-    "directory": "incubator/nodejs-express/templates/simple"
-  },
+  "main": "server.js",
   "scripts": {
     "test": "mocha",
-    "start": "node app.js"
+    "test:k8s": "mocha test/k8s/*.js",
+    "start": "node server.js"
   },
   "devDependencies": {
     "chai": "^4.2.0",
-    "mocha": "~6.1.0",
-    "request": "^2.88.0"
+    "mocha": "~6.1.0"
+  },
+  "overrides": {
+    "@isaacs/nonrecursive-glob-match": "1.1.9",
+    "ansi-regex": "^6.0.1",
+    "brace-expansion": "^5.0.12",
+    "cross-spawn": "^7.1.1",
+    "debug": "^3.2.7",
+    "diff": "^3.5.1",
+    "flat": "^5.0.1",
+    "form-data": "^4.0.6",
+    "get-func-name": "^2.0.1",
+    "js-yaml": "^4.3.2",
+    "json-schema": "^0.4.0",
+    "lodash": "^4.18.1",
+    "minimatch": "11.0.21",
+    "minimist": "^1.2.6",
+    "pathval": "^1.1.1",
+    "qs": "^6.16.1",
+    "semver": "^7.8.6",
+    "uuid": "^13.0.1",
+    "y18n": "^5.0.5",
+    "yargs-parser": "^18.1.1"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
   }
 }

@@ -1,31 +1,84 @@
-apiVersion: appsody.dev/v1beta1
-kind: AppsodyApplication
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kab-sample-nodejs
+  namespace: kab-demo
+data:
+  REGION: local
+---
+apiVersion: apps/v1
+kind: Deployment
 metadata:
   name: kab-sample-nodejs
   namespace: kab-demo
 spec:
-  # Add fields here
-  version: 1.0.0
-  applicationImage: kab-sample-nodejs 
-  stack: nodejs-express
-  service:
-    type: NodePort
-    port: 3000
-    annotations:
-      prometheus.io/scrape: 'true'
-  readinessProbe:
-    failureThreshold: 12
-    httpGet:
-      path: /ready
-      port: 3000
-    initialDelaySeconds: 5
-    periodSeconds: 2
-    timeoutSeconds: 1
-  livenessProbe:
-    failureThreshold: 12
-    httpGet:
-      path: /live
-      port: 3000
-    initialDelaySeconds: 5
-    periodSeconds: 2
-  expose: true
+  selector:
+    matchLabels:
+      app: kab-sample-nodejs
+  template:
+    metadata:
+      labels:
+        app: kab-sample-nodejs
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: kab-sample-nodejs
+          image: kab-sample-nodejs:0.1.0
+          env:
+            - name: REGION
+              valueFrom:
+                configMapKeyRef:
+                  name: kab-sample-nodejs
+                  key: REGION
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            failureThreshold: 12
+            httpGet:
+              path: /ready
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 2
+            timeoutSeconds: 1
+          livenessProbe:
+            failureThreshold: 12
+            httpGet:
+              path: /live
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 2
+            timeoutSeconds: 1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kab-sample-nodejs
+  namespace: kab-demo
+  annotations:
+    prometheus.io/scrape: 'true'
+spec:
+  type: NodePort
+  selector:
+    app: kab-sample-nodejs
+  ports:
+    - port: 3000
+      targetPort: 3000

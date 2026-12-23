@@ -8,8 +8,19 @@ app.use(express.static(__dirname + "/public"));
 
 var REGION = process.env.REGION;
 
-console.log("INFO: Starting Kabanero demo app.");
+console.log("INFO: Starting demo app on port " + (process.env.PORT || 3000) + ".");
 console.log("INFO: REGION", REGION);
+
+// --------------------------------------------------------------------------
+// Health endpoints used by the Kubernetes readiness/liveness probes
+// --------------------------------------------------------------------------
+app.get("/ready", function(req, res) {
+  res.json({ status: "UP" });
+});
+
+app.get("/live", function(req, res) {
+  res.json({ status: "UP" });
+});
 
 // --------------------------------------------------------------------------
 // REST API : retrieve info about the host
